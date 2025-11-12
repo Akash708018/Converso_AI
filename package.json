@@ -3,10 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "node server.js",
+    "dev:next": "next dev --turbopack",
     "build": "next build --turbopack",
-    "start": "next start",
-    "lint": "eslint"
+    "start": "node server.js",
+    "lint": "eslint",
+    "port:find": "node scripts/port-manager.js find",
+    "port:kill": "node scripts/port-manager.js kill",
+    "port:clean": "node scripts/port-manager.js clean",
+    "dev:clean": "npm run port:clean && sleep 2 && npm run dev",
+    "test:translation": "node scripts/test-translation.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
@@ -16,7 +22,10 @@
     "mongoose": "^8.18.1",
     "next": "15.5.3",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "sarvamai": "^0.1.10",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

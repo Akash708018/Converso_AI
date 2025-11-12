@@ -1,7 +1,10 @@
-import { connectDB } from '../../../../helper/db';
-import User from '../../../../models/user';
+import {connectDB} from "../../../../helper/db";
+import User from "../../../../models/user";
+import { serialize } from "cookie";
+import { generateTokenPair } from "../../../../helper/jwt";
 
-// ...existing code...
+// Force Node.js runtime for JWT operations
+export const runtime = 'nodejs';
 
 export async function POST(request) {
   console.log('POST /api/auth/signup function invoked');
@@ -54,10 +57,37 @@ export async function POST(request) {
     delete userObj.password_hash;
     delete userObj.__v;
 
+    // Generate JWT token pair
+    const { accessToken, refreshToken, sessionId, expiresIn } = generateTokenPair(newUser._id, newUser.user_id);
+    
+    const accessTokenCookie = serialize("access_token", accessToken, {
+      httpOnly: true,
+      path: "/",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: expiresIn / 1000, // Convert to seconds
+      sameSite: "strict"
+    });
+
+    const refreshTokenCookie = serialize("refresh_token", refreshToken, {
+      httpOnly: true,
+      path: "/",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 7 * 24 * 60 * 60, // 7 days
+      sameSite: "strict"
+    });
+
     console.log('Signup successful. Responding to client.');
-    return new Response(JSON.stringify({ message: 'User registered successfully', user: userObj }), {
+    return new Response(JSON.stringify({ 
+      message: 'User registered successfully', 
+      user: userObj,
+      sessionId,
+      expiresIn 
+    }), {
       status: 201,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 
+        'Content-Type': 'application/json',
+        'Set-Cookie': [accessTokenCookie, refreshTokenCookie]
+      }
     });
   } catch (error) {
     console.error('Signup API error:', error);
